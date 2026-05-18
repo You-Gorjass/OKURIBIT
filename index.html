@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Okuri Bit - アバターと一緒にギフトを贈ろう</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <style>
+    /* ===== Hero ===== */
+    .hero {
+      background: linear-gradient(135deg, #FFF0F8 0%, #F3E8FF 50%, #FFF5E0 100%);
+      padding: 60px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,107,157,0.12);
+      color: var(--primary);
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,107,157,0.25);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero h1 .highlight {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--text-light);
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto 28px;
+      line-height: 1.7;
+    }
+    .hero-avatars {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+    .hero-avatar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-avatar-bubble {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .hero-avatar-bubble:nth-child(1) { animation-delay: 0s; }
+    .hero-avatar-item:nth-child(2) .hero-avatar-bubble { animation-delay: 0.2s; background: #FFE4F5; }
+    .hero-avatar-item:nth-child(3) .hero-avatar-bubble { animation-delay: 0.4s; background: #E8F5FF; }
+    .hero-avatar-item:nth-child(4) .hero-avatar-bubble { animation-delay: 0.6s; background: #F0FFE8; }
+    .hero-avatar-item:nth-child(5) .hero-avatar-bubble { animation-delay: 0.8s; background: #FFF8E8; }
+    .hero-avatar-label {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* ===== Filter Tabs ===== */
+    .filter-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 0;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-tab {
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid #e8e8e8;
+      background: white;
+      color: var(--text-light);
+    }
+    .filter-tab.active {
+      background: var(--gradient);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(255,107,157,0.35);
+    }
+    .filter-tab:hover:not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ===== Search ===== */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border: 2px solid #eee;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+    }
+
+    /* ===== Price Range Tags ===== */
+    .price-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .price-tag {
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid #e8e8e8;
+      background: white;
+      color: var(--text-light);
+    }
+    .price-tag.active {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: #f5ecff;
+    }
+
+    /* ===== Selected Banner ===== */
+    .selected-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+      padding: 16px 24px;
+      z-index: 200;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .selected-banner.visible {
+      transform: translateY(0);
+    }
+    .selected-banner-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .selected-gift-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    .selected-gift-emoji {
+      font-size: 2rem;
+      width: 52px;
+      height: 52px;
+      background: var(--bg);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .selected-gift-info .name { font-weight: 700; font-size: 0.95rem; }
+    .selected-gift-info .price { color: var(--primary); font-weight: 800; font-size: 0.9rem; }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">🎁</div>
+      <span class="logo-text">Okuri Bit</span>
+    </a>
+    <nav class="header-nav">
+      <a href="reactions.html" class="btn btn-outline">
+        <i class="fas fa-bell"></i>
+        <span id="reactionBadge" style="display:none; background:var(--primary); color:white; width:18px; height:18px; border-radius:50%; font-size:0.7rem; display:inline-flex; align-items:center; justify-content:center;">0</span>
+        リアクション確認
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">✨ アバター演出付きギフトサービス</div>
+  <h1>あなたの気持ちを<br><span class="highlight">アバターと一緒</span>に届けよう</h1>
+  <p>特別な日のプレゼントに、あなただけのアバターを作って<br>想いを込めた演出でギフトを贈りましょう💌</p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="#gift-select" class="btn btn-primary btn-lg">
+      <i class="fas fa-gift"></i> ギフトを選ぶ
+    </a>
+    <a href="reactions.html" class="btn btn-secondary btn-lg">
+      <i class="fas fa-heart"></i> リアクションを見る
+    </a>
+  </div>
+  <div class="hero-avatars">
+    <div class="hero-avatar-item">
+      <div class="hero-avatar-bubble" style="background:#FFE4F5;">🥰</div>
+      <span class="hero-avatar-label">Love</span>
+    </div>
+    <div class="hero-avatar-item">
+      <div class="hero-avatar-bubble" style="background:#E8F5FF;">🎉</div>
+      <span class="hero-avatar-label">Happy</span>
+    </div>
+    <div class="hero-avatar-item">
+      <div class="hero-avatar-bubble" style="background:#FFF8E8;">🙏</div>
+      <span class="hero-avatar-label">Thanks</span>
+    </div>
+    <div class="hero-avatar-item">
+      <div class="hero-avatar-bubble" style="background:#F0FFE8;">💪</div>
+      <span class="hero-avatar-label">Cheer</span>
+    </div>
+    <div class="hero-avatar-item">
+      <div class="hero-avatar-bubble" style="background:#F5F0FF;">🎂</div>
+      <span class="hero-avatar-label">Birthday</span>
+    </div>
+  </div>
+</section>
+
+<!-- Gift Selection -->
+<section id="gift-select" class="filter-section">
+  <div style="margin-bottom: 24px;">
+    <h2 class="section-title" style="margin-bottom: 6px;">🎁 ギフトを選ぼう</h2>
+    <p class="section-subtitle">カテゴリや価格帯から探せます</p>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-box">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="searchInput" placeholder="ギフトを検索..." oninput="filterGifts()">
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="all" onclick="setFilter('all', this)">🌟 すべて</button>
+    <button class="filter-tab" data-filter="birthday" onclick="setFilter('birthday', this)">🎂 誕生日</button>
+    <button class="filter-tab" data-filter="thanks" onclick="setFilter('thanks', this)">🙏 感謝</button>
+    <button class="filter-tab" data-filter="love" onclick="setFilter('love', this)">💕 恋愛・友情</button>
+    <button class="filter-tab" data-filter="cheer" onclick="setFilter('cheer', this)">💪 応援</button>
+    <button class="filter-tab" data-filter="work" onclick="setFilter('work', this)">💼 仕事</button>
+    <button class="filter-tab" data-filter="seasonal" onclick="setFilter('seasonal', this)">🌸 季節</button>
+  </div>
+
+  <!-- Price Tags -->
+  <div class="price-tags">
+    <button class="price-tag active" data-price="all" onclick="setPrice('all', this)">💴 すべての価格</button>
+    <button class="price-tag" data-price="1000" onclick="setPrice('1000', this)">〜¥1,000</button>
+    <button class="price-tag" data-price="3000" onclick="setPrice('3000', this)">〜¥3,000</button>
+    <button class="price-tag" data-price="5000" onclick="setPrice('5000', this)">〜¥5,000</button>
+    <button class="price-tag" data-price="10000" onclick="setPrice('10000', this)">〜¥10,000</button>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="gift-grid" id="giftGrid">
+    <!-- Rendered by JS -->
+  </div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="icon">🔍</div>
+    <p>該当するギフトが見つかりませんでした</p>
+  </div>
+</section>
+
+<!-- Selected Banner -->
+<div class="selected-banner" id="selectedBanner">
+  <div class="selected-banner-inner">
+    <div class="selected-gift-preview">
+      <div class="selected-gift-emoji" id="bannerEmoji">🎁</div>
+      <div class="selected-gift-info">
+        <div class="name" id="bannerName">ギフト名</div>
+        <div class="price" id="bannerPrice">¥0</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goToAvatar()">
+      アバターを作る <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Gift Data =====
+const GIFTS = [
+  { id: 'g1', name: 'お花のブーケ', emoji: '💐', price: 3000, tags: ['birthday','thanks','love','seasonal'], desc: '色とりどりの花束' },
+  { id: 'g2', name: 'スイーツセット', emoji: '🍰', price: 2500, tags: ['birthday','thanks'], desc: '特製ケーキ&マカロン' },
+  { id: 'g3', name: 'バルーンギフト', emoji: '🎈', price: 1500, tags: ['birthday','cheer'], desc: 'カラフルバルーン' },
+  { id: 'g4', name: 'コーヒーギフト', emoji: '☕', price: 2000, tags: ['thanks','work'], desc: 'プレミアムコーヒー' },
+  { id: 'g5', name: 'ぬいぐるみ', emoji: '🧸', price: 3500, tags: ['love','birthday'], desc: 'ふわふわくまのぬいぐるみ' },
+  { id: 'g6', name: 'ジュエリーボックス', emoji: '💍', price: 8000, tags: ['love','birthday'], desc: 'シルバーアクセサリー' },
+  { id: 'g7', name: 'ワインセット', emoji: '🍷', price: 5000, tags: ['work','thanks','seasonal'], desc: '高品質ワイン2本' },
+  { id: 'g8', name: 'スパセット', emoji: '🛁', price: 4000, tags: ['thanks','love'], desc: 'アロマ&バスソルト' },
+  { id: 'g9', name: '本のギフト', emoji: '📚', price: 1800, tags: ['work','cheer'], desc: 'ベストセラー厳選セット' },
+  { id: 'g10', name: 'スポーツグッズ', emoji: '⚽', price: 4500, tags: ['cheer'], desc: 'フィットネスサポート' },
+  { id: 'g11', name: 'チョコレート', emoji: '🍫', price: 1200, tags: ['love','birthday','seasonal'], desc: 'ベルギー高級チョコ' },
+  { id: 'g12', name: '旅行券', emoji: '✈️', price: 10000, tags: ['love','birthday','seasonal'], desc: 'どこでも使える旅行券' },
+  { id: 'g13', name: 'お茶セット', emoji: '🍵', price: 2200, tags: ['thanks','work'], desc: '日本茶詰め合わせ' },
+  { id: 'g14', name: 'ゲームカード', emoji: '🎮', price: 3000, tags: ['birthday','cheer'], desc: 'デジタルギフトカード' },
+  { id: 'g15', name: 'グルメ食材', emoji: '🥩', price: 6000, tags: ['work','thanks','seasonal'], desc: '厳選和牛セット' },
+  { id: 'g16', name: 'フォトブック', emoji: '📷', price: 2800, tags: ['birthday','love','seasonal'], desc: 'オリジナルフォトブック作成' },
+];
+
+let selectedFilter = 'all';
+let selectedPrice = 'all';
+let selectedGiftId = null;
+
+function setFilter(f, el) {
+  selectedFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  filterGifts();
+}
+
+function setPrice(p, el) {
+  selectedPrice = p;
+  document.querySelectorAll('.price-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  filterGifts();
+}
+
+function filterGifts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = GIFTS.filter(g => {
+    const matchCat = selectedFilter === 'all' || g.tags.includes(selectedFilter);
+    const matchPrice = selectedPrice === 'all' || g.price <= parseInt(selectedPrice);
+    const matchQ = !q || g.name.includes(q) || g.desc.includes(q);
+    return matchCat && matchPrice && matchQ;
+  });
+  renderGifts(filtered);
+}
+
+function renderGifts(gifts) {
+  const grid = document.getElementById('giftGrid');
+  const empty = document.getElementById('emptyState');
+  if (gifts.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = gifts.map(g => `
+    <div class="gift-card ${selectedGiftId === g.id ? 'selected' : ''}" onclick="selectGift('${g.id}')">
+      <span class="gift-emoji">${g.emoji}</span>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-price">¥${g.price.toLocaleString()}</div>
+      <div class="gift-desc">${g.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectGift(id) {
+  selectedGiftId = id;
+  const g = GIFTS.find(x => x.id === id);
+  document.getElementById('bannerEmoji').textContent = g.emoji;
+  document.getElementById('bannerName').textContent = g.name;
+  document.getElementById('bannerPrice').textContent = '¥' + g.price.toLocaleString();
+  document.getElementById('selectedBanner').classList.add('visible');
+  filterGifts();
+  showToast(`${g.emoji} ${g.name} を選びました！`);
+}
+
+function goToAvatar() {
+  if (!selectedGiftId) return;
+  const g = GIFTS.find(x => x.id === selectedGiftId);
+  sessionStorage.setItem('selectedGift', JSON.stringify(g));
+  window.location.href = 'avatar.html';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Particles
+function initParticles() {
+  const container = document.getElementById('particles');
+  const emojis = ['🎁','💝','⭐','✨','🌟','💫','🎀','🌸'];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.fontSize = (1 + Math.random()) + 'rem';
+    container.appendChild(p);
+  }
+}
+
+initParticles();
+filterGifts();
+</script>
+</body>
+</html>
